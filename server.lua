@@ -1,6 +1,6 @@
 local Ascend = exports['ascend-base']:GetCoreObject({ 'Commands', 'Functions' })
 local CurrentWeather = Config.StartWeather
-local baseTime = Config.BaseTime
+local baseTime = os.time() / 2 + 360 -- In game minutes, 1 real second = 0.5 game minutes
 local timeOffset = Config.TimeOffset
 local freezeTime = Config.FreezeTime
 local blackout = Config.Blackout
@@ -312,8 +312,7 @@ CreateThread(function()
     local failedCount = 0
 
     while true do
-        Wait(60000)                                           -- ⏱️ Sync server time every 1 minute with real time API. Falls back to OS time if failed.
-        local newBaseTime = os.time(os.date('!*t')) / 2 + 360 --Set the server time depending of OS time
+        Wait(60000) -- ⏱️ Sync server time every 1 minute with real time API. Falls back to OS time if failed.
         if Config.RealTimeSync then
             retrieveTimeFromApi(function(unixTime)
                 if unixTime then
@@ -322,15 +321,20 @@ CreateThread(function()
                     baseTime = os.time(os.date('!*t'))
                 end
             end)
-        else
-            baseTime = os.time(os.date('!*t')) / 2 + 360
         end
     end
 end)
 
 CreateThread(function()
     while true do
-        Wait(2000) --Change to send every minute in game sync
+        Wait(2000) -- One game minute
+        if not Config.RealTimeSync then
+            local newBaseTime = os.time() / 2 + 360
+            if freezeTime then
+                timeOffset = timeOffset + baseTime - newBaseTime -- Cancel out the time that passed
+            end
+            baseTime = newBaseTime
+        end
         TriggerClientEvent('ascend-weathersync:client:SyncTime', -1, baseTime, timeOffset, freezeTime)
     end
 end)
@@ -344,9 +348,9 @@ end)
 
 CreateThread(function()
     while true do
+        Wait(60000)
         newWeatherTimer = newWeatherTimer - 1
-        Wait((1000 * 60) * Config.NewWeatherTimer)
-        if newWeatherTimer == 0 then
+        if newWeatherTimer <= 0 then
             if Config.DynamicWeather then
                 nextWeatherStage()
             end

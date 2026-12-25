@@ -8,6 +8,7 @@ local blackoutVehicle = Config.BlackoutVehicle
 local disable = Config.Disabled
 
 RegisterNetEvent('Ascend:Client:OnPlayerLoaded', function()
+    disable = Config.Disabled -- The character screen turns sync off, so turn it back on here
     TriggerServerEvent('ascend-weathersync:server:RequestStateSync')
 end)
 
