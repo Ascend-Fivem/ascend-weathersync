@@ -1,19 +1,27 @@
 fx_version 'cerulean'
-game 'gta5'
+game 'gta6'
 lua54 'yes'
-author 'sanyo'
-description 'Syncs the time & weather for all players on the server and allows editing by command'
-version '1.0.0'
+
+name 'ascend-weather'
+author 'Sanyo'
+description 'The weather and the time of the server for ascend-base on ZexM'
+version '2.0.0'
+
+-- Its name on FiveM: exports['ascend-weathersync'] still works.
+provide 'ascend-weathersync'
 
 shared_scripts {
-    '@ascend-base/bridge/qb/names.lua', -- keep first
     '@ascend-base/shared/locale.lua',
-    'locales/en.lua',
+    'locales/en.lua', -- keep first: the other languages fall back on it
     'locales/*.lua',
     'config.lua'
 }
 
-server_script 'server.lua'
-client_script 'client.lua'
+server_scripts {
+    'server/world.lua', -- keep first: it makes the World table the other file uses
+    'server/main.lua'
+}
 
-provide 'qb-weathersync'
+client_script 'client/main.lua'
+
+dependency 'ascend-base'
